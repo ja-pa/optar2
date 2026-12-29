@@ -47,9 +47,15 @@ The mobile reader uses separate WebAssembly code with SIMD and Web Workers.
 
 ## Read on a phone
 
+**[Open the Optar2 reader in Chrome](https://ja-pa.github.io/optar2/)**.
+For live scanning, open this HTTPS page, select **Camera preview** and
+allow camera access. Wait for **Offline ready** before disconnecting.
+Images are processed on your device.
+
 ### Single-file reader
 
-Copy just `optar2-reader.html` to the phone. Open the saved file in Chrome.
+Save [optar2-reader.html](https://ja-pa.github.io/optar2/optar2-reader.html)
+to the phone and open the saved file in Chrome.
 Once **Offline ready** appears, choose **Camera preview** or **Load images**.
 No server, Python installation or internet connection is needed on the phone.
 Android file providers can restrict camera access. Expand **Device check**
