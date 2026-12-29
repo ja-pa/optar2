@@ -47,6 +47,24 @@ The mobile reader uses separate WebAssembly code with SIMD and Web Workers.
 
 ## Read on a phone
 
+### Single-file reader
+
+Copy just `optar2-reader.html` to the phone. Open the saved file in Chrome.
+Once **Offline ready** appears, choose **Camera preview** or **Load images**.
+No server, Python installation or internet connection is needed on the phone.
+Android file providers can restrict camera access. Expand **Device check**
+to see the URL scheme, camera API availability and browser version. An
+available camera API still requires permission. If the preview fails, take
+photos with the phone's camera app and load them together for each sheet.
+
+To create the file locally, build the web reader below, then run
+`python web/portable.py`. The output is `dist/optar2-reader.html`. The first
+packaging run downloads and verifies js-sha256 0.11.1 (MIT) for use when
+Web Crypto is unavailable. The HTML embeds all resources and uses gzip
+via DecompressionStream. Use a recent Chrome version.
+
+### Hosted reader
+
 Build from the repository root in an activated Ubuntu Python environment.
 The first build needs internet access to obtain the pinned OpenCV.js bundle.
 
