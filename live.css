@@ -22,13 +22,10 @@ h2{font-size:1.08rem;margin:0 0 10px}#report div{padding:6px 0;font-size:.89rem}
 @media(orientation:landscape) and (max-height:550px){main{max-width:none;padding-left:52vw}#view{position:fixed;left:0;top:0;width:50vw;height:100dvh}}
 #sheet{position:relative;height:45svh;margin:12px auto}#sheet canvas{object-fit:contain}
 #sheet.running canvas{width:24%;height:auto;inset:auto 0 0 auto;background:#0c1519;border:2px solid #fff}
-#torch{flex:none;padding:10px 14px;min-height:44px;background:#302a17;color:#ffe08b;border:1px solid #ffd873}
-#torch[aria-pressed=true]{background:#ffd873;color:#211a09}
 #torchStatus{color:#ffe08b}
 #camera,#finish,#download{background:var(--mint);color:#08241c}
 #pair{font-size:.84rem;display:block;margin-bottom:12px}
 #receipt{color:var(--mint)}
-#progress{color:#fff;font-size:1.04rem;font-weight:600}
 .reader p{margin:8px 0}
 .reader #sheet{height:clamp(245px,42svh,510px);margin:4px auto}
 .reader #sheet.running canvas{width:32%;max-height:90%;cursor:zoom-in}
@@ -37,11 +34,10 @@ h2{font-size:1.08rem;margin:0 0 10px}#report div{padding:6px 0;font-size:.89rem}
 #legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px;background:#ff354c}
 #legend span:nth-child(2):before{background:#ffbd4c}
 #legend span:nth-child(3):before{background:#20aa80}
-#guide{padding:9px 12px;border-left:3px solid var(--mint);background:#193238;border-radius:6px}
+#guide{margin-top:10px;padding:9px 12px;border-left:3px solid var(--mint);background:#193238;border-radius:6px}
 #guide strong,#guide span{display:block}
 #guide span{font-size:.84rem;color:#c7e4ea}
 .reader #info{font-variant-numeric:tabular-nums}
-.reader #finish{width:100%}
 
 #device,#lensRow{display:flex;align-items:center;gap:12px;color:#c7e4ea;font-size:.9rem}
 #phone,#lens{flex:1;min-width:0;background:#193238;color:var(--mint);border:1px solid #41635e;border-radius:9px;padding:10px;font:inherit;min-height:44px}
@@ -50,6 +46,40 @@ h2{font-size:1.08rem;margin:0 0 10px}#report div{padding:6px 0;font-size:.89rem}
 #archive{border-left:3px solid var(--mint);background:#193238;padding:12px;border-radius:6px;overflow-wrap:anywhere}
 #next{background:var(--mint);color:#08241c}
 #info[data-error]{color:#ffb49c}
-.controls{flex-wrap:wrap}
 #sheet canvas{background:#09161d;border-radius:12px}
 button{cursor:pointer}
+
+/* Device state, coverage and actions */
+.device-bar,#progress,#mode,#torch{display:flex;align-items:center;gap:8px}
+.device-bar{justify-content:space-between;margin-top:8px}
+#mode{font-size:.87rem;font-weight:600;color:#afc3cb}
+#mode::before{content:"";width:9px;height:9px;border-radius:50%;background:#738790}
+#mode[data-active=true]{color:var(--mint)}
+#mode[data-active=true]::before{background:var(--mint);box-shadow:0 0 0 4px #75f2c51a}
+#torch{min-height:44px;padding:8px 10px;gap:6px;border:1px solid #53676d;background:#18282e;font-size:.88rem}
+#torch svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+#lightState{text-transform:uppercase;font-size:.75rem;letter-spacing:.04em}
+#torch[aria-pressed=true]{background:#ffd873;border-color:#ffeab3;color:#251b03}
+#torch[aria-pressed=true] svg{fill:currentColor}
+#progress{margin:14px 0 7px;font-variant-numeric:tabular-nums}
+#tileCount,#elapsed{font-size:.82rem;color:#b4c7cd}
+#elapsed{margin-left:auto}
+#percent{font-size:1.04rem}
+#coverage{display:block;width:100%;height:7px;appearance:none;background:#443038;border:none;border-radius:6px;overflow:hidden}
+#coverage::-webkit-progress-bar{background:#443038}
+#coverage::-webkit-progress-value{background:#ff4258;border-radius:6px}
+#coverage::-moz-progress-bar{background:#ff4258;border-radius:6px}
+.controls{flex-wrap:wrap;justify-content:flex-start;margin:12px 0}
+.controls button{min-height:48px;flex:1 1 auto;padding:12px 10px;font-size:.94rem}
+.controls #reset{flex:0 0 auto;background:transparent;color:#bfd0d6;border:1px solid #40565f}
+#finish{background:#ffb6ae;color:#391413}
+button:active:not(:disabled){transform:translateY(1px);filter:brightness(.85)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+button:disabled{cursor:default}
+@media(max-width:450px){
+  .controls #reset{flex-grow:1}
+  .controls:has(#camera:not([hidden])):has(#open:not([hidden])) #reset{flex-basis:100%}
+  .reader #sheet{height:clamp(195px,36svh,380px)}
+  #mode{font-size:.8rem}
+  .device-bar{flex-wrap:wrap}
+}

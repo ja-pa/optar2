@@ -23,7 +23,7 @@ const lens = $("#lens"),
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready)
     .then(async () => {
-      const cached = await caches.match(new URL("read.js?v=10", location.href));
+      const cached = await caches.match(new URL("read.js?v=11", location.href));
       $("#offline").textContent = cached ? "Offline ready" : "Refresh to cache";
     }).catch(() => $("#offline").textContent = "Online only");
 } else $("#offline").textContent = "Online only";
@@ -31,6 +31,21 @@ let files, index = 0,
   bytes, tiles = 0;
 let lastMap, attempted = false,
   verified = 0;
+
+function cameraMode(label, active = false) {
+  const mode = $("#mode");
+  mode.textContent = label;
+  mode.dataset.active = String(active);
+}
+
+function updateCoverage() {
+  const bar = $("#coverage");
+  bar.value = tiles;
+  $("#tileCount").textContent = tiles.toLocaleString("en-US") + " / 4,950";
+  // Never round a partially sampled sheet up to 100%.
+  $("#percent").textContent = Math.floor(10000 * bar.position) / 100 + "%";
+  $("#elapsed").textContent = started == null ? "" : Math.floor((time() - started) / 1000) + " s";
+}
 
 function map(m) {
   lastMap = m;
@@ -220,7 +235,7 @@ worker.onmessage = async ({
   if (r.read?.map) {
     tiles = r.read.tiles;
     map(r.read);
-    $("#progress").textContent = "Coverage - " + tiles + " / 4 950";
+    if (files) updateCoverage();
     blocks.textContent = r.read.change < 0 ? "Other sheet skipped" : r.read.identified ? "Header verified" : "Looking for header";
   }
   if (!files) {
@@ -254,7 +269,7 @@ worker.onmessage = async ({
     });
     guide(m);
     info.textContent = r.source + " - markers " + (r.ids?.length || 0) + " - improved " + Math.max(0, m?.change || 0) + " - " + Math.round(r.ms) + " ms";
-    $("#progress").textContent = (tiles / 49.5).toFixed(2) + " % - missing " + (4950 - tiles) + " - " + Math.floor((time() - started) / 1000) + " s";
+    updateCoverage();
     const ready = lastMap?.ready;
     finish.textContent = ready ? "Try recovery" : "Stop and recover";
     if (tiles) {
@@ -285,7 +300,7 @@ $("#open").onclick = () => $("#series").click();
 $("#series").onchange = e => {
   files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name));
   if (!files.length) return;
-  $("#open").disabled = true;
+  $("#open").hidden = true;
   camera.hidden = lensRow.hidden = true;
   worker.postMessage(files[0]);
 };
@@ -306,7 +321,8 @@ $("#next").onclick = () => {
   camera.hidden = $("#open").hidden = false;
   camera.disabled = $("#open").disabled = true;
   camera.textContent = "Camera preview";
-  $("#progress").textContent = "Coverage 0 / 4,950";
+  updateCoverage();
+  $("#receipt").textContent = "";
   blocks.textContent = "Looking for a header";
   info.textContent = "Preparing reader...";
   delete info.dataset.error;
@@ -326,6 +342,8 @@ function closeCamera() {
   stream?.getTracks().forEach(t => t.stop());
   video.srcObject = null;
   stream = null;
+  cameraMode("Camera off");
+  lensRow.hidden = true;
   video.hidden = finish.hidden = torch.hidden = $("#torchStatus").hidden = true;
   $("#sheet").classList.remove("running", "zoom");
 }
@@ -395,6 +413,8 @@ function nextFrame() {
 async function preview() {
   const chosen = lens.value;
   closeCamera();
+  cameraMode("Opening camera");
+  $("#next").hidden = true;
   camera.disabled = lens.disabled = $("#open").disabled = true;
   delete info.dataset.error;
   info.textContent = "Opening camera...";
@@ -451,8 +471,11 @@ async function preview() {
     const current = track.getSettings().deviceId;
     if (inputs.some(d => d.deviceId === current)) lens.value = current;
     lensRow.hidden = false;
-    torch.hidden = torch.disabled = false;
-    showLight(track.getSettings().torch === true);
+    cameraMode("Camera on · Preview", true);
+    torch.hidden = false;
+    torch.disabled = track.getCapabilities?.().torch === false;
+    light = false;
+    showLight(track.getSettings().torch, "", torch.disabled);
     $("#sheet").classList.add("running");
     camera.textContent = started == null ? "Start scan" : "Resume scan";
     info.textContent = "Preview " + video.videoWidth + " x " + video.videoHeight + " - " +
@@ -460,6 +483,7 @@ async function preview() {
     track.onended = () => {
       closeCamera();
       camera.textContent = "Camera preview";
+      if (!scanPhone) $("#open").disabled = false;
     };
   } catch (e) {
     fail("Camera unavailable. " + e.message);
@@ -491,6 +515,7 @@ camera.onclick = async () => {
     camera.hidden = $("#open").hidden = true;
     $("#sheet").classList.add("running");
     finish.hidden = false;
+    cameraMode("Camera on · Scanning", true);
     $("#receipt").textContent = "";
     scanPhone ??= "camera";
     started ??= time();
@@ -504,10 +529,12 @@ camera.onclick = async () => {
   }
 };
 
-function showLight(on, message = "") {
-  light = on;
-  torch.textContent = on ? "Light off" : "Light on";
-  torch.setAttribute("aria-pressed", String(on));
+function showLight(on, message = "", unavailable = false) {
+  const known = typeof on === "boolean";
+  torch.disabled = unavailable;
+  if (known) light = on;
+  $("#lightState").textContent = unavailable ? "Unavailable" : known ? (on ? "On" : "Off") : "Unknown";
+  torch.setAttribute("aria-pressed", known ? String(on) : "mixed");
   const status = $("#torchStatus");
   status.textContent = message;
   status.hidden = !message;
@@ -518,6 +545,7 @@ torch.onclick = async () => {
   const active = () => stream?.getVideoTracks()[0] === track;
   const wanted = !light;
   torch.disabled = true;
+  $("#lightState").textContent = "Switching…";
   try {
     // Keep the selected lens and resolution when changing the light.
     const constraints = track.getConstraints();
@@ -553,14 +581,13 @@ torch.onclick = async () => {
     if (typeof actual === "boolean") {
       showLight(actual, actual === wanted ? "" : "Try a different rear camera.");
     } else if (track.getCapabilities?.().torch) {
-      showLight(wanted, "Check the light manually.");
+      light = wanted;
+      showLight(undefined, "Chrome could not confirm the light. Check the phone.");
     } else {
-      showLight(light, "Light unavailable on this camera.");
+      showLight(undefined, "Light unavailable on this camera.", true);
     }
   } catch {
-    if (active()) showLight(light, "Cannot change the light.");
-  } finally {
-    if (active()) torch.disabled = false;
+    if (active()) showLight(track.getSettings().torch, "Cannot change the light.");
   }
 };
 
