@@ -4,6 +4,22 @@ Store a file on paper and recover it from scans or photographs. Optar2 uses
 FF3-64X, a monochrome grid with alignment markers and error correction.
 A sheet holds about 200 kB. For larger files, print a numbered set of A4 sheets.
 
+**[Open the web reader](https://ja-pa.github.io/optar2/)** ·
+[Download the printable A4 sample](docs/FF3-64X-sample.pdf) ·
+[User guide](docs/USER_GUIDE.md)
+
+<p align="center">
+  <a href="docs/FF3-64X-sample.pdf"><img src="docs/images/ff3-64x-a4.png" width="40%" alt="A4 print preview with the FF3-64X grid, alignment markers and hello.txt title"></a>
+  <a href="docs/images/reader-scan.png"><img src="docs/images/reader-scan.png" width="26%" alt="Camera scan in progress with the coverage bar and guidance to move right"></a>
+  <a href="docs/images/reader-verified.png"><img src="docs/images/reader-verified.png" width="26%" alt="Reader showing all eight blocks verified and hello.txt ready to save"></a>
+</p>
+
+**Try a paper round trip.** Print the sample PDF at 100% on A4. Open the
+reader on your phone, tap **Camera preview**, allow camera access and tap
+**Start scan**. Follow the white frame across the sheet. Once the reader
+verifies the file, tap **Save verified file** to recover `hello.txt` (138 bytes).
+Use the PDF for printing. The image above is a reduced preview.
+
 **Keep the original until you have tested a complete recovery from paper.**
 The format does not encrypt data or authenticate the sender.
 
@@ -22,10 +38,11 @@ optar2 encode README.md -o example.pdf
 Print the PDF at actual size on A4. For a larger archive and its later recovery:
 
 ```sh
-optar2 encode backup.zip -o backup.pdf --split
+optar2 encode backup.zip -o backup.pdf --split --title "Family photos 2025"
 optar2 decode "scans/*.png" -o restored.zip
 ```
 
+The optional title appears on every sheet and uses no data capacity.
 Each PDF contains one sheet. Scan each sheet to an image. Input order is
 irrelevant. Without `-o`, recovery uses the embedded filename in the current
 directory. Existing files are never replaced.

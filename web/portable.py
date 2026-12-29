@@ -129,7 +129,7 @@ def build():
         raise ValueError("Unexpected script end tag")
     html = replace(
         source("index.html"),
-        '<link rel="stylesheet" href="live.css?v=10">',
+        '<link rel="stylesheet" href="live.css?v=11">',
         "<style>" + source("live.css") + "</style>",
     )
     html = replace(
@@ -148,7 +148,7 @@ def build():
     )
     html = replace(
         html,
-        '<script src="archive.js"></script><script src="read.js?v=10"></script>',
+        '<script src="archive.js"></script><script src="read.js?v=11"></script>',
         scripts,
     )
     if re.search(r"<(?:script|link)\s+(?:src|href)=", html):

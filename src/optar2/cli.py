@@ -13,6 +13,10 @@ def main():
     enc.add_argument("source")
     enc.add_argument("-o", "--output", required=True)
     enc.add_argument(
+        "--title",
+        help="Print a short label on each sheet (1-32 printable ASCII characters)",
+    )
+    enc.add_argument(
         "--split", action="store_true", help="Allow multiple numbered PDFs"
     )
     dec = sub.add_parser("decode", help="Recover a file from scans or photographs")
@@ -21,7 +25,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "encode":
-            for path in encode(args.source, args.output, split=args.split):
+            for path in encode(
+                args.source, args.output, split=args.split, title=args.title
+            ):
                 print(path)
         else:
             name, data = decode(

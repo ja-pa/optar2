@@ -179,7 +179,7 @@ class Layout:
     def words(self, values):
         return np.ascontiguousarray(values[self.active].reshape(-1, 8).T)
 
-    def sheet(self, data, caption="1 / 1"):
+    def sheet(self, data, caption="1 / 1", *, title=None):
         if len(data) > self.limit:
             raise ValueError("capacity")
         doc = digest(data)[:12]
@@ -216,6 +216,13 @@ class Layout:
         font = ImageFont.load_default(size=66)
         size = int.from_bytes(data[5:13], "big") if self.name == "F64M" else len(data)
         identifier = data[13:18] if self.name == "F64M" else doc[:5]
+        if title:
+            # Reserve the middle 2100 dots between the two technical labels.
+            for points in (88, 80, 72, 64):
+                label_font = ImageFont.load_default(size=points)
+                if draw.textlength(title, font=label_font) <= 2100:
+                    break
+            draw.text((2480, 187), title, font=label_font, fill=0, anchor="mm")
         draw.text(
             (320, 144),
             f"OPTAR2    /    {self.profile}      {size:,} B".replace(",", " "),

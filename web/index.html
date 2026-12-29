@@ -1,30 +1,36 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Optar2 | Paper archive reader</title>
-<link rel="stylesheet" href="live.css?v=10"></head>
+<link rel="stylesheet" href="live.css?v=11"></head>
 <body><main class="reader">
 <header><strong>Optar2</strong><small id="engine"></small><span id="offline">Loading...</span></header>
 <section id="archive" hidden aria-live="polite"><strong id="name"></strong><p id="pages"></p></section>
 <label id="lensRow" hidden>Camera
 <select id="lens" autocomplete="off"><option value="">Automatic (rear preferred)</option></select></label>
-<div class="controls"><p id="info" role="status">Preparing FF3-64X reader...</p>
-<button id="torch" type="button" aria-pressed="false" hidden>Light on</button></div>
+<div class="device-bar">
+<strong id="mode" role="status">Camera off</strong>
+<button id="torch" type="button" aria-pressed="false" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>
+Light <span id="lightState">Off</span></button></div>
+<p id="info">Preparing FF3-64X reader...</p>
 <p id="torchStatus" role="status" hidden></p>
 <div id="sheet"><video muted playsinline hidden></video><canvas width="660" height="990" role="button" tabindex="0" aria-label="Toggle map zoom"></canvas></div>
 <div id="legend"><span>Missing</span><span>Weak</span><span>Sampled</span> &middot; Tap map to zoom</div>
-<p id="progress">Coverage &middot; 0 / 4,950</p>
+<div id="progress"><strong>Coverage</strong><span id="tileCount">0 / 4,950</span>
+<span id="elapsed"></span><strong id="percent">0%</strong></div>
+<progress id="coverage" max="4950" value="0" aria-label="Sheet coverage"></progress>
 <div id="guide" hidden><strong id="target"></strong><span id="advice"></span></div>
 <p id="blocks">Looking for a header</p>
 <div class="controls">
 <button id="camera" disabled>Camera preview</button>
 <button id="finish" hidden>Stop and recover</button>
 <button id="open" disabled>Load images</button>
-</div>
-<p id="receipt"></p>
-<input hidden id="series" type="file" accept="image/jpeg,image/png" multiple>
 <button hidden id="next">Next sheet</button>
 <button hidden id="download">Save verified file</button>
 <button id="reset">Start over</button>
+</div>
+<p id="receipt"></p>
+<input hidden id="series" type="file" accept="image/jpeg,image/png" multiple>
 <button hidden id="log">Save scan report</button>
 <p>Scan one sheet at a time. Hold the phone upright with the heading at the top. Move towards the white frame and keep adjacent markers in view. For image input, select all views of one sheet together. Keep this tab open until you save the file.</p>
-</main><script src="archive.js"></script><script src="read.js?v=10"></script></body></html>
+</main><script src="archive.js"></script><script src="read.js?v=11"></script></body></html>

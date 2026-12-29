@@ -5,8 +5,19 @@ from .layout import Layout
 from .render import write_pdf
 
 
-def encode(source, output, *, split=False):
-    """Write one PNG/PDF or numbered PDFs. Return the created paths."""
+def encode(source, output, *, split=False, title=None):
+    """Write a PNG/PDF or numbered PDFs. The optional title is printed only."""
+    if title is not None:
+        if not (
+            title.isascii()
+            and title.isprintable()
+            and title.strip()
+            and len(title) <= 32
+        ):
+            raise ValueError(
+                "Title must contain 1-32 printable ASCII characters and cannot be blank"
+            )
+        title = title.strip()
     source, out = Path(source), Path(output)
     ext = out.suffix.lower()
     if ext not in (".png", ".pdf") or (split and ext != ".pdf"):
@@ -23,7 +34,7 @@ def encode(source, output, *, split=False):
             for path in files:
                 if path.exists():
                     raise FileExistsError(f"Already exists: {path}")
-        image = layout.sheet(raw, f"{i} / {n}")
+        image = layout.sheet(raw, f"{i} / {n}", title=title)
         path = files[i - 1]
         if ext == ".png":
             with path.open("xb") as f:

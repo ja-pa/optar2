@@ -8,13 +8,17 @@ contains 200,218 bytes minus the UTF-8 length of the filename. A file named
 Use a short portable name without path separators or reserved Windows names.
 
 ```sh
-optar2 encode backup.bin -o backup.pdf --split
+optar2 encode backup.bin -o backup.pdf --split --title "Family photos 2025"
 ```
 
 A 409,600-byte file produces `backup-001.pdf`, `backup-002.pdf` and
 `backup-003.pdf`. If it fits, you get just `backup.pdf`. Without `--split`,
 oversized input reports the required sheet count. Split mode requires PDF.
-A Python caller uses `encode(source, output, split=True)`.
+A Python caller uses `encode(source, output, split=True, title="Family photos 2025")`.
+
+The optional title is printed in the top margin of each PDF or PNG.
+Use 1 to 32 printable ASCII characters. Anyone holding the paper can read
+the title. It does not change the stored filename, capacity or file hash.
 
 ## Print
 

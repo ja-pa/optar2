@@ -79,7 +79,9 @@ def test_single(tmp_path):
 def test_pdf(tmp_path):
     source = tmp_path / "backup.bin"
     source.write_bytes(bytes(range(256)) * 1600)
-    pdfs = encode(source, tmp_path / "backup.pdf", split=True)
+    pdfs = encode(
+        source, tmp_path / "backup.pdf", split=True, title="Family photos 2025"
+    )
     assert [p.name for p in pdfs] == [f"backup-{i:03}.pdf" for i in range(1, 4)]
     for p in pdfs:
         subprocess.run(
@@ -111,3 +113,22 @@ def test_metadata_vector():
     )
     with pytest.raises(ValueError):
         parse(next(pages(b"", "abc.txt"))[2][:-1])
+
+
+@pytest.mark.parametrize("title", ["", "  ", "x" * 33, "line\nbreak", "\u0159"])
+def test_invalid_title(tmp_path, title):
+    with pytest.raises(ValueError, match="Title"):
+        encode(tmp_path / "unused", tmp_path / "test.png", title=title)
+
+
+def test_title_only_changes_header(tmp_path):
+    source = tmp_path / "backup.zip"
+    source.write_bytes(b"abc")
+    (plain,) = encode(source, tmp_path / "plain.png")
+    (titled,) = encode(source, tmp_path / "label.png", title="W" * 32)
+    with Image.open(plain) as a, Image.open(titled) as b:
+        from PIL import ImageChops
+
+        x, y, right, bottom = ImageChops.difference(a, b).getbbox()
+        assert 1430 <= x < right <= 3530
+        assert 0 < y < bottom < 268
