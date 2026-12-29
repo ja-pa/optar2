@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optar2 | Paper archive reader</title>
+<link rel="stylesheet" href="live.css?v=10"></head>
+<body><main class="reader">
+<header><strong>Optar2</strong><small id="engine"></small><span id="offline">Loading...</span></header>
+<section id="archive" hidden aria-live="polite"><strong id="name"></strong><p id="pages"></p></section>
+<label id="lensRow" hidden>Camera
+<select id="lens" autocomplete="off"><option value="">Automatic (rear preferred)</option></select></label>
+<div class="controls"><p id="info" role="status">Preparing FF3-64X reader...</p>
+<button id="torch" type="button" aria-pressed="false" hidden>Light on</button></div>
+<p id="torchStatus" role="status" hidden></p>
+<div id="sheet"><video muted playsinline hidden></video><canvas width="660" height="990" role="button" tabindex="0" aria-label="Toggle map zoom"></canvas></div>
+<div id="legend"><span>Missing</span><span>Weak</span><span>Sampled</span> &middot; Tap map to zoom</div>
+<p id="progress">Coverage &middot; 0 / 4,950</p>
+<div id="guide" hidden><strong id="target"></strong><span id="advice"></span></div>
+<p id="blocks">Looking for a header</p>
+<div class="controls">
+<button id="camera" disabled>Camera preview</button>
+<button id="finish" hidden>Stop and recover</button>
+<button id="open" disabled>Load images</button>
+</div>
+<p id="receipt"></p>
+<input hidden id="series" type="file" accept="image/jpeg,image/png" multiple>
+<button hidden id="next">Next sheet</button>
+<button hidden id="download">Save verified file</button>
+<button id="reset">Start over</button>
+<button hidden id="log">Save scan report</button>
+<p>Scan one sheet at a time. Hold the phone upright with the heading at the top. Move towards the white frame and keep adjacent markers in view. For image input, select all views of one sheet together. Keep this tab open until you save the file.</p>
+</main><script src="archive.js"></script><script src="read.js?v=10"></script></body></html>

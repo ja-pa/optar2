@@ -1,0 +1,86 @@
+# Optar2
+
+Store a file on paper and recover it from scans or photographs. Optar2 uses
+FF3-64X, a monochrome grid with alignment markers and error correction.
+A sheet holds about 200 kB. For larger files, print a numbered set of A4 sheets.
+
+**Keep the original until you have tested a complete recovery from paper.**
+The format does not encrypt data or authenticate the sender.
+
+## Try it locally
+
+Use Python 3.12 and pipx from this directory. The CLI targets Linux and Windows.
+Local validation covers Ubuntu in WSL2. Native Windows remains unverified.
+
+```sh
+pipx install .
+optar2 encode README.md -o example.png
+optar2 decode example.png -o restored.md
+optar2 encode README.md -o example.pdf
+```
+
+Print the PDF at actual size on A4. For a larger archive and its later recovery:
+
+```sh
+optar2 encode backup.zip -o backup.pdf --split
+optar2 decode "scans/*.png" -o restored.zip
+```
+
+Each PDF contains one sheet. Scan each sheet to an image. Input order is
+irrelevant. Without `-o`, recovery uses the embedded filename in the current
+directory. Existing files are never replaced.
+
+## Python API
+
+In a virtual environment run `python -m pip install .`.
+
+```python
+from optar2 import encode, decode
+
+paths = encode("README.md", "sheet.png")
+name, content = decode(paths)
+assert name == "README.md"
+```
+
+The Python decoder uses NumPy for LDPC and OpenCV for image processing.
+The mobile reader uses separate WebAssembly code with SIMD and Web Workers.
+
+## Read on a phone
+
+Build from the repository root in an activated Ubuntu Python environment.
+The first build needs internet access to obtain the pinned OpenCV.js bundle.
+
+```sh
+python -m pip install . ziglang==0.14.1
+bash web/build.sh
+python -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+Open [the local reader](http://127.0.0.1:8000/) on the same machine.
+For a phone, serve the built `web/` directory, including `vendor/`, over HTTPS.
+Wait for **Offline ready** before disconnecting. Camera frames and files stay
+in the browser. Closing the tab discards unfinished recovery.
+
+## Documentation
+
+- [Printing, scanning and recovery](docs/USER_GUIDE.md)
+- [FF3-64X format and test vectors](docs/SPECIFICATION.md)
+- [Czech research paper](docs/OPTAR2-FF3-64X.pdf) with a legacy test sheet on
+  page 37 and the F64M extension on page 38.
+
+## Local checks
+
+Use Ubuntu WSL2 and Python 3.12. Install Poppler for the PDF round trip.
+
+```sh
+python -m pip install -e ".[test]"
+python -m pytest -q
+ruff check --select E9,F src tests web/tables.py
+```
+
+Run `python examples/roundtrip.py` with Poppler to simulate three scans from PDFs.
+
+For offline Chromium verification, install Playwright and its Chromium
+browser, build the reader, then run `python tests/browser.py backup.bin 1.png 2.png 3.png`
+with a three-sheet archive and its ordered scans. The test replays 3, 1, 3, 2
+and checks the download against the original. Build outputs are ignored by Git.

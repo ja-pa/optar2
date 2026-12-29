@@ -1,0 +1,9 @@
+.github/workflows/
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+web/vendor/
+build/
+dist/

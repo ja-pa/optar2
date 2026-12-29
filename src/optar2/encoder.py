@@ -1,0 +1,36 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from .format import pages
+from .layout import Layout
+from .render import write_pdf
+
+
+def encode(source, output, *, split=False):
+    """Write one PNG/PDF or numbered PDFs. Return the created paths."""
+    source, out = Path(source), Path(output)
+    ext = out.suffix.lower()
+    if ext not in (".png", ".pdf") or (split and ext != ".pdf"):
+        raise ValueError("Use .pdf for --split, otherwise .png or .pdf")
+    layout = Layout("FF3-64X")
+    files = []
+    for i, n, raw in pages(source.read_bytes(), source.name, split):
+        if i == 1:
+            files = (
+                [out]
+                if n == 1
+                else [out.with_name(f"{out.stem}-{j:03}.pdf") for j in range(1, n + 1)]
+            )
+            for path in files:
+                if path.exists():
+                    raise FileExistsError(f"Already exists: {path}")
+        image = layout.sheet(raw, f"{i} / {n}")
+        path = files[i - 1]
+        if ext == ".png":
+            with path.open("xb") as f:
+                image.save(f, format="PNG", dpi=(600, 600))
+        else:
+            with TemporaryDirectory() as work:
+                tmp = Path(work) / "sheet.png"
+                image.save(tmp, compress_level=1)
+                write_pdf([tmp], path)
+    return files
