@@ -31,8 +31,9 @@ the title. It does not change the stored filename, capacity or file hash.
 
 ## Use the mobile reader
 
-Follow the [build instructions](../README.md#read-on-a-phone). Use a recent
-Chromium browser with a rear camera. Load the app once over HTTPS.
+[Open the reader in Chrome](https://ja-pa.github.io/optar2/) and wait for
+**Offline ready**. For a network without internet access, see the
+[local HTTPS setup](../README.md#hosted-reader).
 
 1. Choose **Camera preview**, check focus, then **Start scan**. Keep the
    title at the top. Move slowly across overlapping areas of one page.

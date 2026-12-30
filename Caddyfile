@@ -1,0 +1,11 @@
+{
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+https://{$OPTAR_HOST}:8443 {
+	bind {$OPTAR_HOST}
+	tls internal
+	root * ./web
+	file_server
+}

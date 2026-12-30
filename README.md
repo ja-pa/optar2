@@ -64,43 +64,45 @@ The mobile reader uses separate WebAssembly code with SIMD and Web Workers.
 
 ## Read on a phone
 
-**[Open the Optar2 reader in Chrome](https://ja-pa.github.io/optar2/)**.
-For live scanning, open this HTTPS page, select **Camera preview** and
-allow camera access. Wait for **Offline ready** before disconnecting.
-Images are processed on your device.
+**[Open Optar2 on GitHub Pages](https://ja-pa.github.io/optar2/)** in Chrome.
+Tap **Camera preview**, allow camera access, then tap **Start scan**.
+Images stay on your phone. Once **Offline ready** appears, you can
+disconnect and keep scanning in the same tab.
 
-### Single-file reader
-
-Save [optar2-reader.html](https://ja-pa.github.io/optar2/optar2-reader.html)
-to the phone and open the saved file in Chrome.
-Once **Offline ready** appears, choose **Camera preview** or **Load images**.
-No server, Python installation or internet connection is needed on the phone.
-Android file providers can restrict camera access. Expand **Device check**
-to see the URL scheme, camera API availability and browser version. An
-available camera API still requires permission. If the preview fails, take
-photos with the phone's camera app and load them together for each sheet.
-
-To create the file locally, build the web reader below, then run
-`python web/portable.py`. The output is `dist/optar2-reader.html`. The first
-packaging run downloads and verifies js-sha256 0.11.1 (MIT) for use when
-Web Crypto is unavailable. The HTML embeds all resources and uses gzip
-via DecompressionStream. Use a recent Chrome version.
+Opening a saved HTML file from Android's file manager can block camera
+access even when the reader says **Offline ready**.
 
 ### Hosted reader
 
-Build from the repository root in an activated Ubuntu Python environment.
-The first build needs internet access to obtain the pinned OpenCV.js bundle.
+For a local network without internet access, run the reader on a computer
+connected to the same Wi-Fi as the phone. [Caddy](https://caddyserver.com/docs/automatic-https#local-https)
+automatically issues and renews an HTTPS certificate for the computer's LAN
+address. The phone needs to trust your local certificate authority (CA) once.
+
+While online, install [Caddy 2](https://caddyserver.com/docs/install) and
+build the reader from the repository root in an Ubuntu Python environment.
 
 ```sh
 python -m pip install . ziglang==0.14.1
 bash web/build.sh
-python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Open [the local reader](http://127.0.0.1:8000/) on the same machine.
-For a phone, serve the built `web/` directory, including `vendor/`, over HTTPS.
-Wait for **Offline ready** before disconnecting. Camera frames and files stay
-in the browser. Closing the tab discards unfinished recovery.
+1. Replace `192.168.1.20` with the computer's reachable LAN address and
+   start Caddy from the repository root. This step works without internet.
+
+   ```sh
+   OPTAR_HOST=192.168.1.20 caddy run --config Caddyfile
+   ```
+
+2. On first use, transfer only the public root certificate from your
+   computer to the phone over a trusted connection. On Linux, the file is
+   `${XDG_DATA_HOME:-$HOME/.local/share}/caddy/pki/authorities/local/root.crt`.
+   In Android Settings, search for **Install a certificate** and select
+   **CA certificate**. Trust only a CA you control. Keep its private key
+   on the server and remove the CA from the phone when no longer needed.
+3. Open `https://192.168.1.20:8443/` in Chrome using the same address.
+   If Chrome shows a certificate warning, check the address and CA installation
+   before continuing. Keep the tab open until you save the recovered file.
 
 ## Documentation
 
