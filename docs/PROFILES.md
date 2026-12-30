@@ -33,7 +33,11 @@ The number of active tiles times the data bits per tile must divide evenly
 among codewords. Each word must fit its byte-aligned information bits and
 leave enough parity checks to split evenly among the configured LDPC banks.
 
-## Map to the [paper](OPTAR2-FF3-64X.pdf)
+## Map from the paper to the code
+
+The [English](OPTAR2-FF3-64X-EN.pdf) and [Czech](OPTAR2-FF3-64X.pdf)
+editions share page numbers. The glossary on pages 37–39 links each term
+to its explanation.
 
 | Pages | Implementation | Responsibility |
 | --- | --- | --- |
@@ -42,7 +46,8 @@ leave enough parity checks to split evenly among the configured LDPC banks.
 | 23–25 | [coding](../src/optar2/coding/) | Parity graph, bit permutation, masking and interleaving |
 | 25–27 | [layout.py](../src/optar2/layout.py) | Compile tables once, map encoded bits onto the sheet and reverse the mapping for soft measurements |
 | 28–34 | [vision](../src/optar2/vision/) and [decoder.py](../src/optar2/decoder.py) | Detect markers, measure cells, fuse views and recover verified packets |
-| 35–37 and addendum | [formats](../src/optar2/formats/) and [format.py](../src/optar2/format.py) | F64X stores raw bytes. F64M adds file metadata and multi-sheet assembly. |
+| 35–36, 41 | [formats](../src/optar2/formats/) and [format.py](../src/optar2/format.py) | F64X test vectors and printable `abc` sheet |
+| 40 | [formats](../src/optar2/formats/) and [format.py](../src/optar2/format.py) | F64M adds a filename and multi-sheet assembly. |
 
 ## Add a profile
 

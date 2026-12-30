@@ -113,8 +113,12 @@ bash web/build.sh
 
 - [Printing, scanning and recovery](docs/USER_GUIDE.md)
 - [FF3-64X format and test vectors](docs/SPECIFICATION.md)
-- [Czech research paper](docs/OPTAR2-FF3-64X.pdf) with a legacy test sheet on
-  page 37 and the F64M extension on page 38.
+- Research paper and implementation guide
+  ([English PDF](docs/OPTAR2-FF3-64X-EN.pdf) · [České PDF](docs/OPTAR2-FF3-64X.pdf)).
+  Both editions include a bilingual glossary (pp. 37–39), the F64M multi-sheet
+  extension (p. 40) and an F64X test sheet (p. 41). Print only page 41 at
+  actual size on A4 to test recovery of the three bytes `abc`.
+- [Optical profiles and code map](docs/PROFILES.md)
 
 ## Local checks
 

@@ -172,4 +172,9 @@ grid (388800 bytes, no margins or PBM header).
 
 For the second vector Z = 56 and H is
 `bf6f868fb239d522afbf09733875eb75efbbd8c89be253803fc6660b2706237f`.
-The original Czech paper includes the F64X PBM and its reference generator.
+
+Both the [English paper](OPTAR2-FF3-64X-EN.pdf) and the
+[Czech paper](OPTAR2-FF3-64X.pdf) include the F64X grid (`abc.pbm`) and
+reference codec (`ff3_reference.py`) as PDF attachments. Pages 35–36 give
+intermediate values for the first vector. Page 40 describes F64M.
+Page 41 prints the first vector at actual size on A4.
