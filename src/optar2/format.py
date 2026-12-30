@@ -1,76 +1,30 @@
-"""FF3-64X archive framing, inside a verified F64M page."""
+"""Archive dispatch and reassembly. Capacity comes from the optical profile."""
 
-from dataclasses import dataclass
-import re
-import struct
-from .layout import digest, Unreadable
+from .common import Unreadable, digest
+from .formats import f64m, f64x
+from .formats.page import Page
+from .profiles import DEFAULT
 
-HEADER = struct.Struct(">BHHQ32sB")
-LIMIT = 200264
+__all__ = ["HEADER", "LIMIT", "Page", "join", "pages", "parse"]
 
-
-def filename(name):
-    if (
-        not name
-        or len(name.encode()) > 255
-        or re.search(r'[\x00-\x1f<>:"/\\|?*\x7f]', name)
-        or name.endswith((".", " "))
-        or re.match(r"(?i)^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)", name)
-    ):
-        raise ValueError(
-            "Expected a portable filename (1 to 255 UTF-8 bytes, no paths)"
-        )
-    return name
+FORMATS = {"F64M": f64m, "F64X": f64x}
+# Compatibility aliases for callers using the original default format.
+HEADER = f64m.HEADER
+LIMIT = DEFAULT.page_capacity_bytes
 
 
-@dataclass(frozen=True)
-class Page:
-    name: str
-    index: int
-    count: int
-    size: int
-    sha: bytes
-    payload: bytes
-
-    @property
-    def key(self):
-        return self.name, self.count, self.size, self.sha
+def pages(data, name, split=False, *, profile=DEFAULT):
+    return FORMATS[profile.default_format].pages(
+        data, name, split, profile.page_capacity_bytes
+    )
 
 
-def pages(data, name, split=False):
-    label = filename(name).encode()
-    capacity = LIMIT - HEADER.size - len(label)
-    count = max(1, (len(data) + capacity - 1) // capacity)
-    if count > 65535:
-        raise ValueError("Too many pages")
-    if count > 1 and not split:
-        raise ValueError(
-            f"Requires {count} sheets. Use --split to create separate PDFs."
-        )
-    sha = digest(data)
-    for i in range(count):
-        head = HEADER.pack(1, i + 1, count, len(data), sha, len(label))
-        yield i + 1, count, head + label + data[i * capacity : (i + 1) * capacity]
-
-
-def parse(data, legacy=False):
-    if legacy:
-        return Page("ff3-recovered.bin", 1, 1, len(data), digest(data), data)
-    if len(data) < HEADER.size:
-        raise Unreadable("Short metadata")
-    version, i, n, size, sha, length = HEADER.unpack_from(data)
-    cap = LIMIT - HEADER.size - length
-    body = data[HEADER.size + length :]
-    if (
-        version != 1
-        or len(data) < HEADER.size + length
-        or not 1 <= i <= n
-        or n != max(1, (size + cap - 1) // cap)
-        or len(body) != min(cap, size - (i - 1) * cap)
-    ):
-        raise Unreadable("Invalid page metadata")
-    name = filename(data[HEADER.size : HEADER.size + length].decode())
-    return Page(name, i, n, size, sha, body)
+def parse(data, legacy=False, *, profile=DEFAULT, archive=None):
+    if archive is None:
+        archive = "F64X" if legacy else profile.default_format
+    if archive not in profile.supported_formats:
+        raise Unreadable("Unsupported archive format")
+    return FORMATS[archive].parse(data, profile.page_capacity_bytes)
 
 
 def join(parts):

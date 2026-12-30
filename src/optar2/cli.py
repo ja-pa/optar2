@@ -1,15 +1,17 @@
 import argparse
-from pathlib import Path
 from glob import glob
-from . import encode, decode
+from pathlib import Path
+
+from . import decode, encode
+from .profiles import DEFAULT, PROFILES
 
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="optar2", description="Print and recover FF3-64X archives"
+        prog="optar2", description="Print and recover optical archives"
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    enc = sub.add_parser("encode", help="Render a file as an A4 PDF or PNG")
+    enc = sub.add_parser("encode", help="Render a file as a PDF or PNG")
     enc.add_argument("source")
     enc.add_argument("-o", "--output", required=True)
     enc.add_argument(
@@ -22,11 +24,17 @@ def main():
     dec = sub.add_parser("decode", help="Recover a file from scans or photographs")
     dec.add_argument("images", nargs="+")
     dec.add_argument("-o", "--output", type=Path)
+    for command in (enc, dec):
+        command.add_argument("--profile", choices=PROFILES, default=DEFAULT.name)
     args = parser.parse_args()
     try:
         if args.command == "encode":
             for path in encode(
-                args.source, args.output, split=args.split, title=args.title
+                args.source,
+                args.output,
+                split=args.split,
+                title=args.title,
+                profile=args.profile,
             ):
                 print(path)
         else:
@@ -37,7 +45,8 @@ def main():
                     for p in (
                         [arg] if Path(arg).is_file() else sorted(glob(arg)) or [arg]
                     )
-                ]
+                ],
+                profile=args.profile,
             )
             path = args.output or Path(name)
             with path.open("xb") as f:

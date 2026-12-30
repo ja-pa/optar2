@@ -62,6 +62,11 @@ assert name == "README.md"
 The Python decoder uses NumPy for LDPC and OpenCV for image processing.
 The mobile reader uses separate WebAssembly code with SIMD and Web Workers.
 
+The default optical profile is `FF3-64X`. Both Python functions accept
+`profile=` and both CLI commands accept `--profile FF3-64X`.
+See [Optical profiles](docs/PROFILES.md) for a rectangular-cell example,
+the print specification and compatibility tests.
+
 ## Read on a phone
 
 **[Open Optar2 on GitHub Pages](https://ja-pa.github.io/optar2/)** in Chrome.

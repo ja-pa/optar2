@@ -1,11 +1,13 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
 from .format import pages
 from .layout import Layout
+from .profiles import DEFAULT
 from .render import write_pdf
 
 
-def encode(source, output, *, split=False, title=None):
+def encode(source, output, *, split=False, title=None, profile=DEFAULT):
     """Write a PNG/PDF or numbered PDFs. The optional title is printed only."""
     if title is not None:
         if not (
@@ -22,9 +24,12 @@ def encode(source, output, *, split=False, title=None):
     ext = out.suffix.lower()
     if ext not in (".png", ".pdf") or (split and ext != ".pdf"):
         raise ValueError("Use .pdf for --split, otherwise .png or .pdf")
-    layout = Layout("FF3-64X")
+    layout = Layout(profile)
+    sheet = layout.spec.sheet
     files = []
-    for i, n, raw in pages(source.read_bytes(), source.name, split):
+    for i, n, raw in pages(
+        source.read_bytes(), source.name, split, profile=layout.spec
+    ):
         if i == 1:
             files = (
                 [out]
@@ -38,10 +43,10 @@ def encode(source, output, *, split=False, title=None):
         path = files[i - 1]
         if ext == ".png":
             with path.open("xb") as f:
-                image.save(f, format="PNG", dpi=(600, 600))
+                image.save(f, format="PNG", dpi=(sheet.dpi, sheet.dpi))
         else:
             with TemporaryDirectory() as work:
                 tmp = Path(work) / "sheet.png"
                 image.save(tmp, compress_level=1)
-                write_pdf([tmp], path)
+                write_pdf([tmp], path, sheet)
     return files

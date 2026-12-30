@@ -1,10 +1,11 @@
 import zlib
+
 from PIL import Image
-from PIL.PdfParser import PdfParser, PdfName, PdfDict
+from PIL.PdfParser import PdfDict, PdfName, PdfParser
 
 
-def write_pdf(paths, output):
-    w, h = 210 * 72 / 25.4, 297 * 72 / 25.4
+def write_pdf(paths, output, sheet):
+    w, h = (mm * 72 / 25.4 for mm in sheet.paper_mm)
     with output.open("x+b") as out:
         pdf = PdfParser(f=out, mode="w+b")
         pdf.start_writing()
@@ -14,7 +15,11 @@ def write_pdf(paths, output):
         pdf.write_catalog()
         for page, path in zip(pdf.pages, paths):
             with Image.open(path) as im:
-                assert im.mode in ("L", "RGB") and im.size == (4961, 7016)
+                if im.mode not in ("L", "RGB") or im.size != (
+                    sheet.width_dots,
+                    sheet.height_dots,
+                ):
+                    raise ValueError("Image does not match sheet geometry")
                 img = pdf.write_obj(
                     None,
                     Type=PdfName("XObject"),
